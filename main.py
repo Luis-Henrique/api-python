@@ -656,3 +656,136 @@ def buscar_recomendacao_por_tarefa(tarefaId: int):
     if not tarefa.recomendacao:
         raise HTTPException(status_code=404, detail="Tarefa ainda não possui recomendação")
     return tarefa.recomendacao
+
+def seed_data():
+    """
+    Popula o banco em memória com dados iniciais.
+    Roda uma vez no startup (se ainda não tiver usuários).
+    """
+    global usuario_id_seq, ia_id_seq, avaliacao_id_seq
+
+    # Se já tiver usuário, assumimos que já foi seedado
+    if usuarios:
+        return
+
+    # ==== USUÁRIOS ====
+    u1 = criar_usuario(UsuarioDto(
+        nome="Luis Cardoso",
+        email="luis@example.com",
+        senha="123456",
+        profissao="Estudante",
+    ))
+    u2 = criar_usuario(UsuarioDto(
+        nome="Ana Silva",
+        email="ana@example.com",
+        senha="123456",
+        profissao="Desenvolvedora",
+    ))
+    u3 = criar_usuario(UsuarioDto(
+        nome="João Santos",
+        email="joao@example.com",
+        senha="123456",
+        profissao="Professor",
+    ))
+
+    # ==== IAS ====
+    ia1 = criar_ia(IA(
+        nome="IA Estudos Geral",
+        descricao="Modelo versátil para resumos, explicações e revisão de conteúdos.",
+        tipo="chat",
+        ecoScore=8,
+    ))
+    ia2 = criar_ia(IA(
+        nome="IA Textos Longos",
+        descricao="Ideal para analisar artigos grandes, TCCs e documentos acadêmicos.",
+        tipo="chat",
+        ecoScore=9,
+    ))
+    ia3 = criar_ia(IA(
+        nome="IA Código Assistente",
+        descricao="Auxilia em programação, refatoração e criação de testes automatizados.",
+        tipo="code",
+        ecoScore=8,
+    ))
+    ia4 = criar_ia(IA(
+        nome="IA Geração de Imagens",
+        descricao="Gera imagens criativas para apresentações, thumbnails e protótipos.",
+        tipo="image",
+        ecoScore=7,
+    ))
+    ia5 = criar_ia(IA(
+        nome="IA Áudio Transcrição",
+        descricao="Transcreve reuniões, aulas e podcasts com boa precisão.",
+        tipo="audio",
+        ecoScore=7,
+    ))
+    ia6 = criar_ia(IA(
+        nome="IA Assistente de Fluxos",
+        descricao="Orquestra várias ferramentas de IA para montar planos de estudo completos.",
+        tipo="assistant",
+        ecoScore=8,
+    ))
+
+    # ==== AVALIAÇÕES ====
+    criar_avaliacao(AvaliacaoDto(
+        nota=5,
+        comentario="Excelente para resumos rápidos.",
+        usuarioId=u1.id,
+        iaId=ia1.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=4,
+        comentario="Refatora bem código legado.",
+        usuarioId=u1.id,
+        iaId=ia3.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=3,
+        comentario="Bom, mas às vezes sugere soluções simples demais.",
+        usuarioId=u2.id,
+        iaId=ia3.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=4,
+        comentario="Imagens criativas para slides.",
+        usuarioId=u1.id,
+        iaId=ia4.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=3,
+        comentario="Funciona bem para thumbnails básicas.",
+        usuarioId=u3.id,
+        iaId=ia4.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=4,
+        comentario="Transcrição boa de aulas longas.",
+        usuarioId=u2.id,
+        iaId=ia5.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=5,
+        comentario="Ajuda muito a organizar planos de estudo completos.",
+        usuarioId=u1.id,
+        iaId=ia6.id,
+    ))
+
+    criar_avaliacao(AvaliacaoDto(
+        nota=4,
+        comentario="Bom para combinar várias ferramentas.",
+        usuarioId=u3.id,
+        iaId=ia6.id,
+    ))
+
+    print("Seed de dados IA Learning aplicado com sucesso.")
+
+
+@app.on_event("startup")
+def on_startup():
+    seed_data()
